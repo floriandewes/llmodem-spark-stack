@@ -1,0 +1,13 @@
+# Local runtime state & secrets (never commit)
+.stack/
+stack.local.json
+park.token
+*.token
+.env
+*.env.local
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+logs/

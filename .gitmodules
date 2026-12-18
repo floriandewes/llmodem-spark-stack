@@ -1,0 +1,12 @@
+[submodule "llmodem"]
+	path = llmodem
+	url = https://github.com/floriandewes/llmodem.git
+[submodule "recipes/deepseek"]
+	path = recipes/deepseek
+	url = https://github.com/floriandewes/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks.git
+[submodule "recipes/glm"]
+	path = recipes/glm
+	url = https://github.com/floriandewes/GLM-5.3-Flash-DGX-Sparks-1104.git
+[submodule "recipes/qwen4"]
+	path = recipes/qwen4
+	url = https://github.com/floriandewes/Qwen4-35B-FP8-DGX-Spark.git
