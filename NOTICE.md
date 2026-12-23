@@ -22,7 +22,7 @@ Each bundled submodule, upstream engine, base container, and model checkpoint re
 - Upstream: https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks
 - License: **Apache License, Version 2.0**
 - Preserve `recipes/deepseek/LICENSE`, `recipes/deepseek/NOTICE`, and `recipes/deepseek/CREDITS.md` when redistributing.
-- **Modifications over upstream MiaAI-Lab**: Added pre-sharded `.tfrank` GPU slab loader (`0111-rank-pack-loader.patch`), GLM-compatible rank-park with `/v1/metrics` `tensorfold:parked` propagation (`0112-rank-park.patch`), parallel AOT needs (`0113-parallel-aot-needs.patch`), and auto-generated default `TF_PARK_TOKEN`.
+- **Modifications over upstream MiaAI-Lab**: Added pre-sharded `.tfrank` GPU slab loader (`0136-rank-pack-loader.patch`), GLM-compatible rank-park with `/v1/metrics` `tensorfold:parked` propagation (`0137-rank-park.patch`), parallel AOT needs (`0138-parallel-aot-needs.patch`), and auto-generated default `TF_PARK_TOKEN`.
 
 ### 3. `recipes/glm/` (`GLM-5.3-Flash-DGX-Sparks-1104`)
 - Source: https://github.com/floriandewes/GLM-5.3-Flash-DGX-Sparks-1104
