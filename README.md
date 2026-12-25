@@ -96,6 +96,38 @@ sudo systemctl enable --now llmodem-spark-stack.service
 
 ---
 
+## Benchmarks (2× DGX Spark)
+
+Measured live on a 2× NVIDIA DGX Spark (`GB10`, `sm_121`, 128 GB unified memory per node, ConnectX-7 RoCE) cluster across **two full round-robin passes** (`GLM → DeepSeek → Qwen4 × 2`, total wall time `817.2 s`) with all three containers running concurrently (1 resident, 2 parked) and `.tfrank` packs on local NVMe. Every pass triggered a live peer-park + `.tfrank` auto-unpark switch (**6/6 succeeded**). See [`docs/benchmarks.md`](docs/benchmarks.md) for methodology, config details, and full per-round numbers.
+
+### Model Switching & Memory Headroom
+
+| Model | Port | Topology | R1 Switch | R2 Switch | Hot TTFT (R1 / R2) | Free RAM After Load (Head / Worker) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **GLM-5.3-Flash** | `8888` | 2× Spark (TP2) | **22.92 s** | **22.98 s** | 107 ms / 106 ms | 5.74 / 6.97 GiB (R1), 4.60 / 6.44 GiB (R2) |
+| **DeepSeek-V4.1-Flash-1214-DERISKED** | `8890` | 2× Spark (TP2) | **27.11 s** | **26.83 s** | 230 ms / 208 ms | 6.49 / 7.99 GiB (R1), 5.70 / 7.42 GiB (R2) |
+| **Qwen4-35B-FP8** | `8891` | 1× Spark | **16.73 s** | **15.39 s** | 72 ms / 67 ms | 65.24 / 108.64 GiB (R1), 64.91 / 108.62 GiB (R2) |
+
+### Decode Concurrency Sweep (`max_tokens=256`, Round 1 / Round 2)
+
+| Model | C=1 Per-Stream (tok/s) | C=1 Total (tok/s) | C=2 Total (tok/s) | C=4 Total (tok/s) | C=8 Total (tok/s) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **GLM-5.3-Flash** (`ABLIT=1`, `DRAFTER=dflash2`) | 44.9 / 42.1 | 42.9 / 40.6 | 30.7 / 31.3\* | 503\* | 503\* |
+| **DeepSeek-V4.1-Flash-1214-DERISKED** | **105.2 / 114.8** | **89.9 / 99.4** | 135.0 / 125.1 | **172.0 / 161.6** | 161.6 / 170.9 |
+| **Qwen4-35B-FP8** (`DFLASH=1`) | 62.2 / 71.7 | 60.4 / 69.3 | 92.5 / 101.1 | 144.7 / 147.4 | **197.9 / 203.2** |
+
+*\*GLM's current `rank_park` + `dflash2` serving path accepts 1 in-flight completion at a time and returns `HTTP 503` while busy (so `C=2` serialized across retry backoff and `C=4`/`C=8` returned `503`).*
+
+### Uncached Prefill & Needle-in-a-Haystack Recall (`4K..128K`, Round 1 / Round 2)
+
+| Model | 4K tok/s | 8K tok/s | 16K tok/s | 32K tok/s | 64K tok/s | 128K tok/s (TTFT) | Needle Recall |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **GLM-5.3-Flash** | 1,195 / 1,228 | 1,224 / 1,228 | 1,289 / 1,289 | 1,343 / 1,344 | 1,372 / 1,375 | 1,383 / 1,385 (~62.4 s) | **12/12 PASS** |
+| **DeepSeek-V4.1-Flash-1214** | 2,279 / 2,347 | 2,704 / 2,678 | 2,861 / 2,840 | 2,945 / 2,935 | 2,926 / 2,915 | 2,798 / 2,792 (~34.5 s) | **12/12 PASS** |
+| **Qwen4-35B-FP8** | 3,927 / 3,819 | 4,574 / 4,549 | 5,090 / 5,086 | 5,213 / 5,198 | 5,234 / 5,252 | **5,228 / 5,250** (~16.5 s) | **12/12 PASS** |
+
+---
+
 ## Commercial & Licensing Notes
 
 See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md) for full third-party attribution and license details.
